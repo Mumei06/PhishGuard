@@ -1,0 +1,1 @@
+Copy your ORIGINAL logo image here unchanged and name it creator-logo.png. The welcome screen references static/img/creator-logo.png. If absent, a simple placeholder appears. The screenshot is not a source logo and is not used as a replacement.

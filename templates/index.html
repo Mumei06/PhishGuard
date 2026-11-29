@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a13">
+  <meta name="description" content="PhishGuard experimental machine-learning URL risk analysis.">
+  <title>PhishGuard | Security Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+</head>
+<body class="welcome-mode">
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+  <div class="light-ribbon ribbon-cyan"></div><div class="light-ribbon ribbon-violet"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <section id="welcomeScreen" class="welcome-screen">
+    <div class="welcome-topline"><span class="live-indicator"></span><span data-i18n="welcomeTag">EXPERIMENTAL AI SECURITY LAB</span><span class="topline-right">PG / 001</span></div>
+    <div class="welcome-content">
+      <div class="welcome-emblem">
+        <div class="emblem-orbit orbit-one"></div><div class="emblem-orbit orbit-two"></div>
+        <div class="emblem-glow"></div>
+        <div class="emblem-inner">
+          <img id="creatorLogo" src="{{ url_for('static', filename='img/creator-logo.png') }}" alt="Nhân PS original logo" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='grid'">
+          <div id="logoFallback" class="logo-fallback" aria-label="Logo placeholder"><span>N</span><i>PS</i></div>
+        </div>
+      </div>
+      <p class="welcome-kicker" data-i18n="welcomeKicker">URL INTELLIGENCE · MACHINE LEARNING · SHAP</p>
+      <h1 class="welcome-title">Phish<span>Guard</span></h1>
+      <p class="welcome-subtitle" data-i18n="welcomeSubtitle">See the signals. Question the link.</p>
+      <div class="creator-credit"><span class="credit-line"></span><span>Created &amp; Developed by <strong>Nhân PS</strong></span><span class="credit-line"></span></div>
+      <button id="enterButton" class="enter-button" type="button"><span data-i18n="enter">ENTER PHISHGUARD</span><span class="enter-arrow">↗</span></button>
+      <p class="welcome-disclaimer" data-i18n="welcomeDisclaimer">An experimental student project. Predictions can be wrong.</p>
+    </div>
+    <div class="welcome-bottomline"><span>PHISHGUARD / SECURITY LAB</span><span data-i18n="welcomeBottom">BUILT TO EXPLORE · NOT TO GUARANTEE</span></div>
+  </section>
+
+  <div id="appShell" class="app-shell" aria-hidden="true">
+    <header class="app-topbar">
+      <div class="topbar-left">
+        <button id="menuButton" class="icon-button menu-button" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+        <a href="#scanner" class="mini-brand"><span class="mini-mark">P<span>G</span></span><span>PhishGuard<small>SECURITY LAB</small></span></a>
+      </div>
+      <div class="topbar-status"><span class="live-indicator"></span><span data-i18n="labStatus">LOCAL MODEL · READY</span></div>
+      <button id="modeSwitchButton" class="mode-switch-button" type="button" data-i18n="changeMode">Đổi chế độ</button>
+      <button id="languageToggle" class="language-toggle" type="button">EN / VI</button>
+    </header>
+
+    <section id="modePicker" class="mode-picker" aria-labelledby="modePickerTitle">
+      <div class="mode-picker-heading">
+        <div class="eyebrow"><span class="live-indicator"></span><span data-i18n="modeEyebrow">CHỌN CÁCH QUÉT</span></div>
+        <h1 id="modePickerTitle" data-i18n="modeTitle">Cậu muốn quét theo cách nào?</h1>
+        <p data-i18n="modeDescription">Chọn cách phù hợp với nhu cầu của cậu.</p>
+      </div>
+      <div class="mode-options">
+        <button class="mode-option mode-basic" id="chooseBasicMode" type="button">
+          <span class="mode-option-icon"><span class="mode-gauge"></span></span>
+          <span class="mode-option-copy"><strong data-i18n="basicModeTitle">Quét cơ bản</strong><small data-i18n="basicModeDesc">Kết quả trực quan, dễ hiểu và lời khuyên ngắn gọn.</small></span>
+          <span class="mode-option-arrow">↗</span>
+        </button>
+        <button class="mode-option mode-advanced" id="chooseAdvancedMode" type="button">
+          <span class="mode-option-icon"><span class="mode-advanced-mark">SHAP</span></span>
+          <span class="mode-option-copy"><strong data-i18n="advancedModeTitle">Quét chuyên sâu</strong><small data-i18n="advancedModeDesc">Xem điểm số của mô hình và các yếu tố ảnh hưởng đến dự đoán.</small></span>
+          <span class="mode-option-arrow">↗</span>
+        </button>
+      </div>
+      <p class="mode-picker-note" data-i18n="modeNote">Cả hai chế độ đều dùng cùng mô hình phân tích URL.</p>
+    </section>
+
+    <div id="navScrim" class="nav-scrim"></div>
+    <aside id="sideMenu" class="side-menu" aria-label="Main navigation">
+      <div class="menu-head"><span data-i18n="navigation">NAVIGATION</span><button id="closeMenu" class="icon-button close-menu" type="button" aria-label="Close navigation">×</button></div>
+      <div class="menu-profile"><div class="profile-mark">PG</div><div><strong>PhishGuard</strong><small data-i18n="experimentalBadge">EXPERIMENTAL BUILD</small></div></div>
+      <button class="nav-item active" data-page="scanner" type="button"><span class="nav-icon">⌕</span><span><strong data-i18n="navScan">Quét website</strong><small data-i18n="navScanSub">Analyze a URL</small></span><span class="nav-chevron">↗</span></button>
+      <button class="nav-item" data-page="about" type="button"><span class="nav-icon">◇</span><span><strong data-i18n="navAbout">Tìm hiểu thêm</strong><small data-i18n="navAboutSub">How the model works</small></span><span class="nav-chevron">↗</span></button>
+      <button class="nav-item" data-page="journey" type="button"><span class="nav-icon">⌘</span><span><strong data-i18n="navJourney">Quá trình tạo sản phẩm</strong><small data-i18n="navJourneySub">Project journey</small></span><span class="nav-chevron">↗</span></button>
+      <div class="menu-bottom"><div class="menu-status"><span class="live-indicator"></span><span data-i18n="menuReady">Analysis engine available</span></div><p>Created &amp; Developed by Nhân PS</p></div>
+    </aside>
+
+    <main class="main-content" id="mainContent">
+      <section id="page-basic" class="page">
+        <div class="page-heading basic-page-heading">
+          <div><div class="eyebrow"><span class="live-indicator"></span><span data-i18n="basicEyebrow">QUÉT WEBSITE</span></div>
+            <h2 data-i18n="basicTitle">Kiểm tra <span>mức độ rủi ro.</span></h2>
+            <p data-i18n="basicDescription">Nhập địa chỉ website, sau đó nhấn vào đồng hồ để bắt đầu quét.</p>
+          </div>
+          <div class="heading-orbit"><div class="heading-orbit-inner">URL<span> / </span>SCAN</div></div>
+        </div>
+        <div class="experimental-banner basic-warning"><span class="banner-icon">!</span><div><strong data-i18n="warningTitle">LƯU Ý: ĐÂY LÀ SẢN PHẨM THỬ NGHIỆM</strong><p data-i18n="basicWarning">Kết quả chỉ mang tính tham khảo. PhishGuard phân tích cấu trúc URL, không truy cập nội dung website.</p></div></div>
+        <section class="scanner-panel glass-panel basic-scanner-panel">
+          <div class="panel-topline"><span class="panel-label"><span class="live-indicator"></span><span data-i18n="basicInputTitle">ĐỊA CHỈ WEBSITE</span></span><span class="panel-code">BASIC_01</span></div>
+          <form id="basicScanForm" novalidate>
+            <label for="basicUrlInput" data-i18n="urlLabel">Địa chỉ website</label>
+            <div class="url-input-shell basic-url-shell">
+              <span class="url-prefix">↗</span>
+              <input id="basicUrlInput" name="url" type="text" maxlength="2048" placeholder="https://example.com" autocomplete="url" spellcheck="false" required>
+            </div>
+            <div class="input-meta"><span data-i18n="basicUrlHint">Nhập URL đầy đủ, gồm http:// hoặc https://.</span><span class="secure-note"><span class="tiny-lock">◇</span><span data-i18n="textOnly">CHỈ PHÂN TÍCH VĂN BẢN</span></span></div>
+          </form>
+          <div class="basic-scan-layout" id="basicScanLayout">
+            <div class="basic-gauge-column">
+              <button id="basicAnalyzeButton" class="basic-gauge-button" type="button" aria-label="Quét URL">
+                <span class="basic-gauge-ring"><span class="basic-gauge-inner"><span class="basic-gauge-icon" id="basicGaugeIcon">⌕</span><strong id="basicGaugeValue">QUÉT</strong><small id="basicGaugeHint" data-i18n="tapToScan">NHẤN ĐỂ QUÉT</small></span></span>
+              </button>
+              <div id="basicGaugeLabel" class="basic-gauge-label" data-i18n="waitingForScan">SẴN SÀNG KIỂM TRA</div>
+            </div>
+            <div class="basic-gif-column" id="basicGifColumn" aria-hidden="true">
+              <img id="basicRiskGif" class="basic-risk-gif" src="{{ url_for('static', filename='img/risk/empty.gif') }}" alt="" hidden>
+              <div id="basicGifPlaceholder" class="basic-gif-placeholder"><span class="gif-placeholder-orbit"></span><span class="gif-placeholder-mark">PG</span></div>
+            </div>
+          </div>
+          <div id="basicScanStatus" class="scan-status" role="status" aria-live="polite"><span class="status-led"></span><span id="basicStatusText" data-i18n="readyStatus">Sẵn sàng khi cậu bắt đầu.</span></div>
+        </section>
+        <section id="basicResults" class="basic-results hidden" aria-live="polite">
+          <article class="basic-reason-card glass-panel"><div class="eyebrow" data-i18n="basicReasonEyebrow">KẾT QUẢ PHÂN TÍCH</div><h3 id="basicReasonTitle" data-i18n="basicReasonTitle">Vì sao có kết quả này?</h3><p id="basicReasonText"></p></article>
+          <article class="basic-advice-card glass-panel"><div class="basic-advice-icon">!</div><div><h3 data-i18n="basicAdviceTitle">Cậu nên lưu ý gì?</h3><p id="basicAdviceText"></p></div></article>
+          <div class="basic-result-actions"><button id="basicToAdvancedButton" class="secondary-action" type="button"><span data-i18n="viewAdvanced">Xem kết quả chuyên sâu</span><span>↗</span></button><p data-i18n="basicScoreNote">Mức cảnh báo dựa trên điểm số của mô hình, không phải xác suất thực tế đã được xác minh.</p></div>
+        </section>
+      </section>
+
+      <section id="page-scanner" class="page">
+        <div class="page-heading">
+          <div><div class="eyebrow"><span class="live-indicator"></span><span data-i18n="scannerEyebrow">URL THREAT INTELLIGENCE</span></div>
+            <h2 data-i18n="scannerTitle">Scan the <span>unknown.</span></h2>
+            <p data-i18n="scannerDesc">Inspect URL patterns with machine learning, then explore what influenced the result.</p>
+          </div>
+          <div class="heading-orbit"><div class="heading-orbit-inner">AI<span> / </span>V4</div></div>
+        </div>
+
+        <div class="experimental-banner"><span class="banner-icon">!</span><div><strong data-i18n="warningTitle">EXPERIMENTAL PRODUCT — USE WITH CAUTION</strong><p data-i18n="warningText">PhishGuard is under development. It can miss phishing websites or flag legitimate ones. Results are for reference only and never guarantee safety.</p></div></div>
+
+        <section class="scanner-panel glass-panel">
+          <div class="panel-topline"><span class="panel-label"><span class="live-indicator"></span><span data-i18n="inputPanel">URL ANALYSIS CONSOLE</span></span><span class="panel-code">INPUT_01</span></div>
+          <form id="scanForm">
+            <label for="urlInput" data-i18n="urlLabel">Website address</label>
+            <div class="url-input-shell">
+              <span class="url-prefix">↗</span>
+              <input id="urlInput" name="url" type="text" maxlength="2048" placeholder="https://example.com" autocomplete="url" spellcheck="false" required>
+              <span class="scan-button-hint" data-i18n="radarClickHint">Click the center logo to analyze</span>
+              <div id="scanBeam" class="scan-beam" aria-hidden="true"></div>
+            </div>
+            <div class="input-meta"><span data-i18n="urlHint">Include http:// or https://. Do not enter passwords or private information.</span><span class="secure-note"><span class="tiny-lock">◇</span><span data-i18n="textOnly">TEXT-ONLY ANALYSIS</span></span></div>
+          </form>
+
+          <section class="radar-stage" id="radarStage" aria-label="URL scan visualization">
+            <div class="radar-topline">
+              <span><i class="radar-live-dot"></i><span data-i18n="scannerVisualLabel">LIVE URL SCAN SYSTEM</span></span>
+              <span class="radar-id">PG-RADAR / 019</span>
+            </div>
+            <div class="radar-grid">
+              <div class="radar-side-card radar-side-left">
+                <span class="radar-card-icon">⌁</span>
+                <div><strong data-i18n="radarNodeOne">URL STRUCTURE</strong><small>19 FEATURES</small></div>
+                <span class="radar-card-state">●</span>
+              </div>
+              <div class="radar-side-card radar-side-right">
+                <span class="radar-card-icon">⟁</span>
+                <div><strong data-i18n="radarNodeTwo">MODEL ENGINE</strong><small>RANDOM FOREST V4</small></div>
+                <span class="radar-card-state">●</span>
+              </div>
+              <div class="radar-side-card radar-side-bottom">
+                <span class="radar-card-icon">✳</span>
+                <div><strong data-i18n="radarNodeThree">EXPLAINABLE AI</strong><small>SHAP ANALYSIS</small></div>
+                <span class="radar-card-state">●</span>
+              </div>
+
+              <div class="radar-console" aria-hidden="true">
+                <div class="radar-crosshair crosshair-x"></div><div class="radar-crosshair crosshair-y"></div>
+                <div class="radar-ring ring-outer"></div>
+                <div class="radar-ring ring-mid"></div>
+                <div class="radar-ring ring-inner"></div>
+                <div class="radar-ticks"></div>
+                <div class="radar-sweep"></div>
+                <div class="radar-ping ping-one"></div><div class="radar-ping ping-two"></div><div class="radar-ping ping-three"></div>
+                <button class="radar-core radar-launch" id="radarAnalyzeButton" type="button" aria-label="Analyze URL">
+                  <img class="radar-core-logo" src="/static/img/creator-logo.png" alt="Nhân PS logo">
+                  <span class="radar-core-mark radar-core-fallback">PG</span>
+                  <strong id="radarCoreText" data-i18n="radarIdle">SYSTEM READY</strong>
+                  <small id="radarCoreSub">URL INTELLIGENCE</small>
+                  <span class="radar-core-ripple"></span>
+                </button>
+                <div class="radar-scanline"></div>
+              </div>
+            </div>
+            <div class="radar-footer">
+              <div class="radar-signal"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <span data-i18n="radarFooter">TEXT-BASED INSPECTION · NO WEBSITE VISIT</span>
+              <span class="radar-coordinates">SYS <b>●</b> READY</span>
+            </div>
+          </section>
+
+          <div id="scanStatus" class="scan-status" role="status" aria-live="polite"><span class="status-led"></span><span id="statusText" data-i18n="readyStatus">Ready when you are.</span></div>
+        </section>
+
+        <section id="results" class="results hidden">
+          <div class="results-head"><div><div class="eyebrow" data-i18n="reportLabel">MODEL REPORT</div><h3 data-i18n="reportTitle">Prediction <span>overview</span></h3></div><span id="predictionBadge" class="prediction-badge">—</span></div>
+          <div class="result-metrics">
+            <article class="metric-card"><div class="metric-top"><span data-i18n="phishScore">Phishing class score</span><span class="metric-index">01</span></div><div class="metric-number"><span id="phishScore">—</span><small>%</small></div><div class="meter"><div id="phishMeter"></div></div><p data-i18n="scoreDisclaimer">Model score only — not a verified real-world probability.</p></article>
+            <article class="metric-card"><div class="metric-top"><span data-i18n="benignScore">Benign class score</span><span class="metric-index">02</span></div><div class="metric-number"><span id="benignScore">—</span><small>%</small></div><div class="meter meter-safe"><div id="benignMeter"></div></div><p data-i18n="scoreDisclaimer">Model score only — not a verified real-world probability.</p></article>
+          </div>
+          <article class="explanation-panel glass-panel"><div class="explanation-head"><div><div class="eyebrow" data-i18n="shapLabel">MODEL INTERPRETABILITY</div><h4 data-i18n="shapTitle">What influenced the result?</h4></div><span class="shap-tag">SHAP</span></div>
+            <p class="explain-intro" data-i18n="shapIntro">Positive values push toward the phishing class; negative values push away from it.</p>
+            <div class="shap-legend"><span><i class="legend-positive"></i><span data-i18n="positiveLegend">Toward phishing</span></span><span><i class="legend-negative"></i><span data-i18n="negativeLegend">Away from phishing</span></span></div>
+            <div id="explanations" class="explanation-list"></div>
+            <p class="chart-note" data-i18n="shapCaveat">SHAP explains model behavior. It does not prove a website is malicious or safe.</p>
+          </article>
+          <div class="result-footnote"><span>!</span><p data-i18n="resultReminder">Verify suspicious links through trusted sources. Never rely on this prediction alone.</p></div>
+        </section>
+      </section>
+
+      <section id="page-about" class="page">
+        <div class="page-heading"><div><div class="eyebrow" data-i18n="aboutEyebrow">THE IDEAS BEHIND THE MODEL</div><h2 data-i18n="aboutTitle">Understand the <span>signals.</span></h2><p data-i18n="aboutDesc">PhishGuard studies URL structure, not the website's live content.</p></div><div class="heading-orbit"><div class="heading-orbit-inner">ML<span> / </span>AI</div></div></div>
+        <div class="experimental-banner"><span class="banner-icon">!</span><div><strong data-i18n="warningTitle">EXPERIMENTAL PRODUCT — USE WITH CAUTION</strong><p data-i18n="warningText">PhishGuard is under development. It can miss phishing websites or flag legitimate ones. Results are for reference only and never guarantee safety.</p></div></div>
+        <div class="info-grid">
+          <article class="info-card glass-panel"><span class="info-number">01 / FEATURES</span><div class="info-icon">⌕</div><h3 data-i18n="featureTitle">URL feature extraction</h3><p data-i18n="featureDesc">The current pipeline derives 19 numeric signals from the URL string, such as URL length, hostname structure, HTTPS usage, suspicious keywords and encoded content.</p></article>
+          <article class="info-card glass-panel"><span class="info-number">02 / CLASSIFIER</span><div class="info-icon">⟁</div><h3 data-i18n="modelTitle">Random Forest V4</h3><p data-i18n="modelDesc">The trained model returns a class prediction and model scores. These scores are not guaranteed to match real-world risk or probability.</p></article>
+          <article class="info-card glass-panel"><span class="info-number">03 / EXPLANATION</span><div class="info-icon">⌁</div><h3 data-i18n="explainTitle">SHAP explanations</h3><p data-i18n="explainDesc">SHAP estimates how each feature contributes to this model output. It explains model behavior, not the true intent or safety of a website.</p></article>
+        </div>
+        <div class="method-note"><span class="note-symbol">i</span><p data-i18n="methodNote">For safety, PhishGuard analyzes the submitted URL as text and does not visit it. Avoid entering secrets or private tokens in URLs.</p></div>
+      </section>
+
+      <section id="page-journey" class="page">
+        <div class="page-heading"><div><div class="eyebrow" data-i18n="journeyEyebrow">BUILT STEP BY STEP</div><h2 data-i18n="journeyTitle">From idea to <span>prototype.</span></h2><p data-i18n="journeyDesc">A student project exploring machine learning and explainable AI.</p></div><div class="heading-orbit"><div class="heading-orbit-inner">BUILD<span> / </span>01</div></div></div>
+        <div class="timeline">
+          <article class="timeline-item"><span class="timeline-node">01</span><div class="timeline-card glass-panel"><span class="timeline-kicker" data-i18n="stageOne">FOUNDATION</span><h3 data-i18n="stageOneTitle">Prepare the model pipeline</h3><p data-i18n="stageOneDesc">Connect the existing Random Forest V4 model and keep the feature order consistent with the training pipeline.</p></div></article>
+          <article class="timeline-item"><span class="timeline-node">02</span><div class="timeline-card glass-panel"><span class="timeline-kicker" data-i18n="stageTwo">BACKEND</span><h3 data-i18n="stageTwoTitle">Build URL analysis API</h3><p data-i18n="stageTwoDesc">Validate the input, extract features, request a model prediction and calculate SHAP contributions.</p></div></article>
+          <article class="timeline-item"><span class="timeline-node">03</span><div class="timeline-card glass-panel"><span class="timeline-kicker" data-i18n="stageThree">EXPERIENCE</span><h3 data-i18n="stageThreeTitle">Design the Security Lab</h3><p data-i18n="stageThreeDesc">Create a branded welcome screen, an animated scanner and readable explanations with a bilingual interface.</p></div></article>
+          <article class="timeline-item"><span class="timeline-node future">04</span><div class="timeline-card glass-panel"><span class="timeline-kicker" data-i18n="stageFour">NEXT · VALIDATION</span><h3 data-i18n="stageFourTitle">Test, measure and improve</h3><p data-i18n="stageFourDesc">Evaluate false positives and false negatives on held-out examples before making stronger claims about performance.</p></div></article>
+        </div>
+        <div class="creator-panel glass-panel"><div class="creator-monogram">N<span>PS</span></div><div><div class="eyebrow" data-i18n="creatorEyebrow">PROJECT CREATOR</div><h3>Created &amp; Developed by Nhân PS</h3><p data-i18n="creatorDesc">PhishGuard is an experimental learning project. Its interface and model are works in progress.</p></div></div>
+      </section>
+
+      <footer class="app-footer"><span>PHISHGUARD <span class="footer-slash">/</span> SECURITY LAB</span><span data-i18n="footerNote">Experimental project · Educational use</span><span>CREATED BY NHÂN PS</span></footer>
+    </main>
+  </div>
+</body>
+</html>
