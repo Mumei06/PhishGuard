@@ -1,0 +1,44 @@
+# Danh sach ten mien dang tin cay cua PhishGuard (moi dong 1 ten mien, dong bat dau bang # la ghi chu).
+# Ten mien duoc khop theo ranh gioi dau cham: "youtube.com" khop youtube.com va www.youtube.com
+# nhung KHONG khop youtube.com.evil.com hay evil-youtube.com.
+# Hay them/bot theo nhu cau. CHI them ten mien ma ban chac chan la cua to chuc that.
+
+# Nen tang video / mang xa hoi
+youtube.com
+youtu.be
+facebook.com
+instagram.com
+linkedin.com
+x.com
+twitter.com
+reddit.com
+zalo.me
+
+# Cong cu tim kiem, lap trinh, tai lieu
+google.com
+github.com
+stackoverflow.com
+wikipedia.org
+microsoft.com
+apple.com
+openai.com
+anthropic.com
+zoom.us
+
+# Thuong mai dien tu
+amazon.com
+shopee.vn
+lazada.vn
+tiki.vn
+
+# Bao chi Viet Nam
+vnexpress.net
+tuoitre.vn
+thanhnien.vn
+dantri.com.vn
+
+# Ngan hang Viet Nam (chi ten mien chinh thuc)
+vietcombank.com.vn
+vietinbank.vn
+bidv.com.vn
+techcombank.com.vn

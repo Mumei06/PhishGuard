@@ -1,0 +1,2 @@
+model,accuracy,precision_phish,recall_phish,f1_phish,true_negative,false_positive,false_negative,true_positive,feature_count
+Random Forest,0.847,0.8763557483731019,0.808,0.8407908428720083,443,57,96,404,19

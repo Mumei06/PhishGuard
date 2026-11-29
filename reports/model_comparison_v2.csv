@@ -1,0 +1,3 @@
+model,accuracy,precision_phish,recall_phish,f1_phish
+Logistic Regression,0.837,0.860813704496788,0.804,0.8314374353671148
+Random Forest,0.851,0.8742004264392325,0.82,0.846233230134159
